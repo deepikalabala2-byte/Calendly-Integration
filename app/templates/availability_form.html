@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Clinic Booking</title>
+</head>
+<body>
+    <h1>Book an Appointment</h1>
+
+    {% if slots | selectattr("available") | list %}
+        <form method="POST" action="/api/calendly/book">
+            <label for="date">Date:</label>
+            <input type="date" id="date" name="date" value="{{ date }}" required><br><br>
+
+            <label for="appointment_type">Appointment Type:</label>
+            <select id="appointment_type" name="appointment_type" required>
+                {% for atype in appointment_type_options %}
+                    <option value="{{ atype }}">{{ atype }}</option>
+                {% endfor %}
+            </select><br><br>
+
+            <label>Available Slots:</label><br>
+            {% for slot in slots %}
+                <input type="radio" id="{{ slot.start }}" name="start" value="{{ slot.start }}"
+                    {% if not slot.available %}disabled{% endif %}>
+                <label for="{{ slot.start }}">
+                    {{ slot.start.split("T")[1][:5] }} - {{ slot.end.split("T")[1][:5] }}
+                    {% if not slot.available %}(Booked){% endif %}
+                </label><br>
+            {% endfor %}
+
+            <h3>Patient Info</h3>
+            <label for="name">Name:</label>
+            <input type="text" id="name" name="name" required><br>
+
+            <label for="email">Email:</label>
+            <input type="email" id="email" name="email" required><br>
+
+            <label for="phone">Phone:</label>
+            <input type="text" id="phone" name="phone"><br><br>
+
+            <button type="submit">Book Appointment</button>
+        </form>
+    {% else %}
+        <h2>No slots available for {{ date }}.</h2>
+        <p>Please choose another date.</p>
+    {% endif %}
+</body>
+</html>
